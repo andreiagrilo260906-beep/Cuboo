@@ -1,0 +1,50 @@
+using UnityEngine;
+
+public class PlayerController : MonoBehaviour
+{
+    [Header("Movimento")]
+    public float forwardSpeed = 10f;   // Velocidade contínua para a frente
+    public float laneDistance = 3f;    // Distância entre cada faixa
+    public float laneChangeSpeed = 10f;// Velocidade de transição entre faixas
+
+    private int targetLane = 1;        // 0: Esquerda, 1: Centro, 2: Direita
+    private Rigidbody rb;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        // Evita que o cubo capote ao se mover
+        rb.constraints = RigidbodyConstraints.FreezeRotation;
+    }
+
+    void Update()
+    {
+        // Entrada para mudar de faixa
+        if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))
+        {
+            if (targetLane > 0) targetLane--;
+        }
+        if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))
+        {
+            if (targetLane < 2) targetLane++;
+        }
+    }
+
+    void FixedUpdate()
+    {
+        // Calcula a posição X desejada com base na faixa atual
+        float targetX = (targetLane - 1) * laneDistance;
+
+        // Posição atual do cubo
+        Vector3 currentPosition = rb.position;
+
+        // Transição suave na horizontal (eixo X)
+        float newX = Mathf.MoveTowards(currentPosition.x, targetX, laneChangeSpeed * Time.fixedDeltaTime);
+
+        // Movimento contínuo para a frente (eixo Z) mantendo a altura (eixo Y)
+        Vector3 newPosition = new Vector3(newX, currentPosition.y, currentPosition.z + forwardSpeed * Time.fixedDeltaTime);
+
+        // Aplica o movimento via Rigidbody
+        rb.MovePosition(newPosition);
+    }
+}
